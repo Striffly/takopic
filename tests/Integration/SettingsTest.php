@@ -26,7 +26,7 @@ class SettingsTest extends TestCase
 		delete_option(Settings::OPTION);
 
 		$this->assertTrue(Settings::get('webp_enable'));
-		$this->assertSame(70, Settings::get('avif_quality'));
+		$this->assertSame(60, Settings::get('avif_quality'));
 		$this->assertSame('lossless', Settings::get('png_compression'));
 		$this->assertNull(Settings::get('unknown'));
 	}
@@ -49,7 +49,7 @@ class SettingsTest extends TestCase
 		$this->assertTrue(Settings::get('jpg_enable'));
 		$this->assertFalse(Settings::get('webp_enable'));
 		$this->assertSame(100, Settings::get('jpg_quality'), 'Within its bounds.');
-		$this->assertSame(70, Settings::get('avif_quality'), 'An emptied field gets its default.');
+		$this->assertSame(60, Settings::get('avif_quality'), 'An emptied field gets its default.');
 		$this->assertSame('lossless', Settings::get('png_compression'), 'One of its values.');
 		$this->assertSame(1200, Settings::get('max_size'));
 	}

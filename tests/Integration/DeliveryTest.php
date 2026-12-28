@@ -231,7 +231,7 @@ class DeliveryTest extends TestCase
 			touch($path);
 		}
 		update_post_meta($id, WebP::meta_key(), 'quality:80');
-		update_post_meta($id, AVIF::meta_key(), 'quality:70');
+		update_post_meta($id, AVIF::meta_key(), 'quality:60');
 	}
 
 	/**

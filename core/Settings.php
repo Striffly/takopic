@@ -58,7 +58,8 @@ class Settings
 		'webp_enable' => ['type' => 'bool', 'default' => true],
 		'webp_quality' => ['type' => 'int', 'min' => 0, 'max' => 100, 'default' => 80],
 		'avif_enable' => ['type' => 'bool', 'default' => true],
-		'avif_quality' => ['type' => 'int', 'min' => 0, 'max' => 100, 'default' => 70],
+		// As sharp as the WebP at its default, about 20 % lighter. At 70, most AVIF were as heavy as it, and deleted.
+		'avif_quality' => ['type' => 'int', 'min' => 0, 'max' => 100, 'default' => 60],
 		// 0 slowest to 10 fastest. With aom, 0 to 6 make files of about the same size (0 is ~40x
 		// slower), 7 to 10 switch to fast modes making larger files: 6 is the best trade-off.
 		'avif_speed' => ['type' => 'int', 'min' => 0, 'max' => 10, 'default' => 6, 'needs' => 'avifenc'],
