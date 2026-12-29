@@ -6,6 +6,7 @@
 
 🐙 **Squeezes images. Spills no ink, sends no bill.**
 
+[![The plugin on WordPress.org](https://img.shields.io/wordpress/plugin/v/takopic?logo=wordpress&color=7b2ff7)](https://wordpress.org/plugins/takopic/)
 [![GNU General Public License 3.0](https://img.shields.io/github/license/Striffly/takopic.svg)](https://www.gnu.org/licenses/gpl-3.0.en.html)
 ![WordPress 6.2 or later](https://img.shields.io/badge/WordPress-6.2%2B-3858e9)
 ![PHP 8.2 or later](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
