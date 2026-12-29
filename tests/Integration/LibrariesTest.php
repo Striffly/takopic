@@ -267,6 +267,46 @@ class LibrariesTest extends TestCase
 	}
 
 	/**
+	 * @dataProvider avifenc_versions
+	 *
+	 * @param string $version The version avifenc tells.
+	 * @param int $quality The quality of the settings.
+	 * @param string $photo The options of a JPG.
+	 * @param string $graphic The options of a PNG.
+	 */
+	public function test_the_photos_are_tuned_for_still_images($version, $quality, $photo, $graphic)
+	{
+		$log = dirname($this->uploads) . '/avifenc-tune.log';
+		$this->fake_library('avifenc', 'echo "$@" >> "' . $log . '"; [ "$1" = --version ] && echo "' . $version . '"');
+		self::set('avif_quality', $quality);
+
+		$this->upload('photo.jpg');
+		$this->assertStringContainsString($photo, file_get_contents($log));
+
+		unlink($log);
+		$this->upload('graphic.png');
+		$this->assertStringContainsString($graphic, file_get_contents($log));
+		$this->assertStringNotContainsString('tune=iq', file_get_contents($log));
+	}
+
+	/**
+	 * @return array[]
+	 */
+	public function avifenc_versions()
+	{
+		return [
+			'asked for on 1.2' => ['Version: 1.2.1 (dav1d [dec]:1.5.1, aom [enc/dec]:v3.12.1)', 60, '-q 52 -a color:tune=iq --', '-q 60 --'],
+			'at a high quality' => ['Version: 1.3.0 (aom [enc/dec]:3.13.1)', 90, '-q 87 -a color:tune=iq --', '-q 90 --'],
+			'at a low quality' => ['Version: 1.2.1 (aom [enc]:v3.12.1)', 5, '-q 2 -a color:tune=iq --', '-q 5 --'],
+			'lossless' => ['Version: 1.2.1 (aom [enc/dec]:v3.12.1)', 100, '-q 100 --', '-q 100 --'],
+			'by itself on 1.4' => ['Version: 1.4.2 (aom [enc/dec]:v3.14.1)', 60, '-q 60 --', '-q 60 --'],
+			'not in this aom' => ['Version: 1.2.1 (aom [enc/dec]:v3.11.0)', 60, '-q 60 --', '-q 60 --'],
+			'without aom' => ['Version: 1.2.1 (svt [enc]:v2.3.0)', 60, '-q 60 --', '-q 60 --'],
+			'not on 1.0' => ['Version: 1.0.4 (aom [enc/dec]:v3.8.2)', 60, '-q 60 --', '-q 60 --'],
+		];
+	}
+
+	/**
 	 * Replaces a library with a shell script, run with
 	 * the arguments of the library.
 	 *

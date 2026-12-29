@@ -82,7 +82,10 @@ class AVIF extends AbstractEncoder
 		// versions only take the aom cq-level (0 best, 63 worst),
 		// mapped the same way libavif maps -q. tune=ssim has no
 		// effect on the still image mode of libavif 1.x.
-		if (self::version() >= 1) {
+		if (self::tunes_photos() && $mime === Files::JPG && $quality < 100) {
+			// The JPGs have no transparency, but the option is the one of the colours.
+			$options = ['-q', self::tuned_quality($quality), '-a', 'color:tune=iq'];
+		} elseif (self::version() >= 1) {
 			$options = ['-q', $quality];
 		} else {
 			$options = ['--min', 0, '--max', 63, '-a', 'end-usage=q', '-a', 'cq-level=' . (int)(((100 - $quality) * 63 + 50) / 100), '-a', 'tune=ssim'];
@@ -157,6 +160,55 @@ class AVIF extends AbstractEncoder
 	private static function version()
 	{
 		return (int)Libraries::version(self::cmd_name());
+	}
+
+	/**
+	 * Returns whether to ask avifenc for tune=iq, the
+	 * mode of aom for still images. avifenc 1.4 takes it
+	 * by itself, 1.2 and 1.3 only when asked, with an
+	 * aom that has it (3.12). Measured on 29 photos with
+	 * avifenc 1.2.1 and aom 3.12, at the same visual
+	 * quality: 7 to 10 % lighter at 60 (SSIMULACRA2 and
+	 * Butteraugli). The PNG graphics get 4 % heavier:
+	 * the JPGs only.
+	 *
+	 * @return bool
+	 * @since 1.0.2
+	 */
+	private static function tunes_photos()
+	{
+		$version = Libraries::version(self::cmd_name());
+		return version_compare($version, '1.2', '>=') && version_compare($version, '1.4', '<')
+			&& preg_match('/\baom \[enc[^\]]*\]:v?(\d+(?:\.\d+)+)/', Libraries::version_line(self::cmd_name()), $aom)
+			&& version_compare($aom[1], '3.12', '>=');
+	}
+
+	/**
+	 * Returns the -q giving with tune=iq, on avifenc 1.2
+	 * and 1.3, the visual quality of a quality without
+	 * it. tune=iq spends more bytes at the same
+	 * quantizer (0 best, 63 worst): avifenc 1.4 maps the
+	 * quality to another one with it, by this formula
+	 * (tuneIqQualityToQuantizer in its codec_aom.c). It
+	 * is turned back into the -q these versions map to
+	 * that quantizer: 60 gives 30, so 52.
+	 *
+	 * @param int $quality 0 to 99.
+	 * @return int
+	 * @since 1.0.2
+	 */
+	private static function tuned_quality($quality)
+	{
+		if ($quality <= 6) {
+			$quantizer = 63 - intdiv($quality, 3);
+		} elseif ($quality <= 28) {
+			$quantizer = 61 - round(($quality - 7) / 2);
+		} elseif ($quality <= 53) {
+			$quantizer = 50 - round(($quality - 29) * 3 / 5);
+		} else {
+			$quantizer = 35 - round(($quality - 54) * 3 / 4);
+		}
+		return 100 - (int)round($quantizer * 100 / 63);
 	}
 
 	/**

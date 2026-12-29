@@ -468,6 +468,21 @@ class Libraries
 	 */
 	public static function version($name)
 	{
+		return preg_match('/\d+(\.\d+)+/', self::version_line($name), $matches) ? $matches[0] : '';
+	}
+
+	/**
+	 * Returns the line on which a library tells its
+	 * version, cached as told in version(). The one of
+	 * avifenc lists its encoders too, with theirs:
+	 * Version: 1.2.1 (aom [enc/dec]:v3.12.1, ...).
+	 *
+	 * @param string $name
+	 * @return string
+	 * @since 1.0.2
+	 */
+	public static function version_line($name)
+	{
 		if (!self::installed($name)) {
 			return '';
 		}
@@ -479,16 +494,15 @@ class Libraries
 		// A stat, where open_basedir allows it: 0 otherwise, the path alone tells.
 		$modified = (int)@filemtime($path);
 		$cached = isset(self::$versions[$name]) ? self::$versions[$name] : [];
-		if (!isset($cached['path'], $cached['modified']) || $cached['path'] !== $path || $cached['modified'] !== $modified) {
+		if (!isset($cached['path'], $cached['modified'], $cached['line']) || $cached['path'] !== $path || $cached['modified'] !== $modified) {
 			$option = array_key_exists($name, self::VERSION_OPTIONS) ? self::VERSION_OPTIONS[$name] : '--version';
 			list(, $output) = self::execute([$path, $option]);
 			// avifenc tells it on its Version: line, the others on their first line.
 			$line = preg_match('/^Version:.*$/mi', $output, $matches) ? $matches[0] : strtok(ltrim($output), "\n");
-			$version = preg_match('/\d+(\.\d+)+/', (string)$line, $matches) ? $matches[0] : '';
-			self::$versions[$name] = ['path' => $path, 'modified' => $modified, 'version' => $version];
+			self::$versions[$name] = ['path' => $path, 'modified' => $modified, 'line' => trim((string)$line)];
 			set_transient(self::VERSIONS_TRANSIENT, self::$versions, 12 * HOUR_IN_SECONDS);
 		}
-		return self::$versions[$name]['version'];
+		return self::$versions[$name]['line'];
 	}
 
 	/**

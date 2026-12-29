@@ -229,6 +229,8 @@ avifenc -q {quality} --ignore-exif --ignore-xmp --speed {speed} --jobs {threads}
 ```
 
 - `avifenc` older than 1.0 gets the quality as `cq-level`. Its speed is 6 by default.
+- `avifenc` 1.2 and 1.3, with aom 3.12 or later, encode the JPGs with `-a color:tune=iq`, made for still images, as 1.4
+  does by itself: 7 to 10 % lighter for the same look. `-q` is converted as 1.4 does, e.g. 60 to 52.
 - The libraries run on several files of an image at once, within `takopic_threads` (4 on upload, 2 in background
   jobs): `avifenc` and `oxipng` get the threads left, `{threads}`.
 - A PNG is also tried with `cwebp -near_lossless 60`, kept if lighter: graphics and screenshots get much lighter and
