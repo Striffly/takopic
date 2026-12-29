@@ -5,7 +5,7 @@ Tags: webp, avif, image optimization, compress images, performance
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -118,12 +118,10 @@ Before deactivating, a dialog shows how many images Takopic has optimised and th
 
 == Changelog ==
 
-= 1.0.1 =
-* Images no longer listed as "Older settings" for a thumbnail size a plugin registers but never makes: `Re-optimise outdated images` puts them back as optimised, without encoding them again.
-* WP-CLI prints its welcome first, even when the theme or a plugin holds the output back.
-* `wp takopic run` numbers the images it processes, with their ID, e.g. `Processing image 10/256: Sunset (ID 147)`.
-* The counts of the images stay right with a persistent object cache that missed a change made elsewhere, e.g. by WP-CLI.
-* The numbers the settings page updates are written as WordPress writes them, e.g. `1 044` in French, not `1,044`.
+= 1.0.2 =
+* The AVIF quality is 60 by default, not 70: as sharp as the WebP at 80, about 20 % lighter. At 70, most AVIF files were as heavy as the WebP, and deleted. The images done at 70 by default are listed as "Older settings": `Re-optimise outdated images` makes their AVIF again.
+* With `avifenc` 1.2 or 1.3 (e.g. Debian 13), the AVIF of the photos are 7 to 10 % lighter for the same look, encoded in the mode for still images (`tune=iq`), as `avifenc` 1.4 does by itself.
+* A size without an AVIF is served in WebP by the `<picture>`, no longer in JPG or PNG.
 
 The older versions, and those of Squidge before Takopic, are in the [full changelog](https://github.com/Striffly/takopic/blob/main/CHANGELOG.md).
 
