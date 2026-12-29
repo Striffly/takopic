@@ -55,7 +55,7 @@
         "lint": "phpcs"
     },
     "require-dev": {
-        "brianhenryie/strauss": "^0.31.1",
+        "brianhenryie/strauss": "^0.32.0",
         "phpunit/phpunit": "^9.6",
         "yoast/phpunit-polyfills": "^4.0",
         "wp-phpunit/wp-phpunit": "^7.1",
