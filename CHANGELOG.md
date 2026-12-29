@@ -8,6 +8,7 @@ The versions of Takopic, newest first. Before 1.0.0, it was
 - The AVIF quality is 60 by default, not 70: as sharp as the WebP at 80, about 20 % lighter. At 70, most AVIF files
   were as heavy as the WebP, and deleted. The images done at 70 by default are listed as "Older settings":
   `Re-optimise outdated images` makes their AVIF again.
+- A size without an AVIF is served in WebP by the `<picture>`, no longer in JPG or PNG.
 
 ## 1.0.1 – 2026-11-08
 

@@ -39,8 +39,8 @@ class Picture
 
 	/**
 	 * The candidates of a srcset looked at most: each
-	 * costs two lookups on the disk, on every view of
-	 * the page. WordPress writes one by size of the
+	 * costs up to three lookups on the disk, on every
+	 * view of the page. WordPress writes one by size of the
 	 * image, a dozen at most; more, the image is left
 	 * as it is.
 	 *
@@ -109,8 +109,12 @@ class Picture
 		}
 		$sources = [];
 		// The lightest first, as offered to the browser in <source> elements.
-		foreach (array_reverse(Formats::variants()) as $encoder) {
-			$format_srcset = self::build_srcset($candidates, $encoder::extension());
+		$encoders = array_values(array_reverse(Formats::variants()));
+		foreach ($encoders as $rank => $encoder) {
+			$extensions = array_map(function ($next) {
+				return $next::extension();
+			}, array_slice($encoders, $rank));
+			$format_srcset = self::build_srcset($candidates, $extensions);
 			if ($format_srcset !== '') {
 				$sources[$encoder::MIME] = $format_srcset;
 			}
@@ -147,22 +151,32 @@ class Picture
 	 * Returns the srcset of a format from the srcset
 	 * candidates of the image, empty if no candidate has
 	 * a file in this format. A candidate without one
-	 * (e.g. deleted as heavier than the JPG or PNG)
-	 * keeps its JPG or PNG: without it, the browser
-	 * would pick a smaller size of this format.
+	 * (e.g. deleted as heavier) takes the next format,
+	 * then its JPG or PNG: without it, the browser would
+	 * pick a smaller size of this format. This is the
+	 * lightest file, without weighing them: only the
+	 * versions lighter than the ones after them are kept
+	 * (see Optimiser::drop_heavier()). The browsers
+	 * reading the AVIF read the WebP too.
 	 *
 	 * @param array $candidates
-	 * @param string $extension
+	 * @param string[] $extensions The one of the format, then of the next ones.
 	 * @return string
 	 * @since 1.0.0
 	 */
-	private static function build_srcset($candidates, $extension)
+	private static function build_srcset($candidates, $extensions)
 	{
 		$parts = [];
 		$found = false;
 		foreach ($candidates as $candidate) {
-			$url = self::variant($candidate[0], $extension);
-			$found = $found || $url;
+			$url = null;
+			foreach ($extensions as $rank => $extension) {
+				$url = self::variant($candidate[0], $extension);
+				if ($url) {
+					$found = $found || $rank === 0;
+					break;
+				}
+			}
 			$parts[] = trim(($url ?: $candidate[0]) . ' ' . $candidate[1]);
 		}
 		return $found ? implode(', ', $parts) : '';

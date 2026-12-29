@@ -48,7 +48,7 @@ class PictureTest extends TestCase
 
 		$this->assertSame(
 			'<picture class="takopic-picture">'
-			. '<source type="image/avif" srcset="' . $this->url . '/takopic/formats/2026/10/photo.jpg.avif 640w, ' . $this->url . '/2026/10/photo-300x200.jpg 300w" sizes="(max-width: 640px) 100vw, 640px">'
+			. '<source type="image/avif" srcset="' . $this->url . '/takopic/formats/2026/10/photo.jpg.avif 640w, ' . $this->url . '/takopic/formats/2026/10/photo-300x200.jpg.webp 300w" sizes="(max-width: 640px) 100vw, 640px">'
 			. '<source type="image/webp" srcset="' . $this->url . '/takopic/formats/2026/10/photo.jpg.webp 640w, ' . $this->url . '/takopic/formats/2026/10/photo-300x200.jpg.webp 300w" sizes="(max-width: 640px) 100vw, 640px">'
 			. '<img data-takopic src="' . $this->url . '/2026/10/photo.jpg" srcset="' . $this->url . '/2026/10/photo.jpg 640w, ' . $this->url . '/2026/10/photo-300x200.jpg 300w" sizes="(max-width: 640px) 100vw, 640px" alt="A photo">'
 			. '</picture>',
@@ -186,8 +186,21 @@ class PictureTest extends TestCase
 
 		$this->assertSame(
 			[
-				'image/avif' => $this->url . '/takopic/formats/2026/10/photo.jpg.avif 640w, ' . $this->url . '/2026/10/photo-300x200.jpg 300w',
+				'image/avif' => $this->url . '/takopic/formats/2026/10/photo.jpg.avif 640w, ' . $this->url . '/takopic/formats/2026/10/photo-300x200.jpg.webp 300w',
 				'image/webp' => $this->url . '/takopic/formats/2026/10/photo.jpg.webp 640w, ' . $this->url . '/takopic/formats/2026/10/photo-300x200.jpg.webp 300w',
+			],
+			takopic_image_sources($srcset)
+		);
+	}
+
+	public function test_a_size_without_any_version_keeps_its_jpg()
+	{
+		$srcset = $this->url . '/2026/10/photo.jpg 640w, ' . $this->url . '/2026/10/other.jpg 300w';
+
+		$this->assertSame(
+			[
+				'image/avif' => $this->url . '/takopic/formats/2026/10/photo.jpg.avif 640w, ' . $this->url . '/2026/10/other.jpg 300w',
+				'image/webp' => $this->url . '/takopic/formats/2026/10/photo.jpg.webp 640w, ' . $this->url . '/2026/10/other.jpg 300w',
 			],
 			takopic_image_sources($srcset)
 		);

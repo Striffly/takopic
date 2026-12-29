@@ -62,8 +62,9 @@ if (!function_exists('takopic_image_sources')) {
 	 * image URL of the uploads folder, keyed by MIME type,
 	 * best first, for a theme writing its own <source>
 	 * elements. A size without a file in a format (e.g.
-	 * deleted as heavier) keeps its JPG or PNG in that
-	 * srcset, and a format without any file is left out.
+	 * deleted as heavier) takes its WebP in the AVIF
+	 * srcset, then its JPG or PNG, and a format without
+	 * any file is left out.
 	 *
 	 * @param string $srcset
 	 * @return array

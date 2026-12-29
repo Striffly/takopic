@@ -263,12 +263,12 @@ if (function_exists('takopic_image')) {
 ```
 
 **`takopic_image_sources()`** returns the sources only, for a theme writing its own `<picture>`: from a srcset or an
-image URL, the srcset of each format, keyed by MIME type, best first. A size without a file in a format keeps its JPG
-or PNG.
+image URL, the srcset of each format, keyed by MIME type, best first. A size without an AVIF takes its WebP, and
+without a WebP its JPG or PNG.
 
 ```php
 $sources = function_exists('takopic_image_sources') ? takopic_image_sources($srcset) : [];
-// ['image/avif' => 'takopic/formats/photo.jpg.avif 2500w, photo-300x200.jpg 300w',
+// ['image/avif' => 'takopic/formats/photo.jpg.avif 2500w, takopic/formats/photo-300x200.jpg.webp 300w',
 //  'image/webp' => 'takopic/formats/photo.jpg.webp 2500w, takopic/formats/photo-300x200.jpg.webp 300w']
 
 foreach ($sources as $type => $format_srcset) {
