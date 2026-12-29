@@ -3,7 +3,7 @@ Contributors: striffly
 Donate link: https://github.com/Striffly/takopic#-support
 Tags: webp, avif, image optimization, compress images, performance
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: 1.0.1
 License: GPLv3 or later
